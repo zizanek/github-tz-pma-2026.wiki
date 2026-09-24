@@ -227,3 +227,17 @@ Je nutné zkontrolovat první řádek balíčku (`package ...`), aby odpovídal 
 1. V horní nástrojové liště se zkontroluje, zda je v rozbalovacím menu vybráno vytvořené zařízení (AVD) nebo připojený fyzický telefon.
 2. Klikne se na zelené tlačítko **Run 'app'** (zelená šipka Play).
 3. Spustí se emulátor, Gradle sestaví aplikaci a automaticky ji nainstaluje na obrazovku.
+
+---
+
+## 6. Přehled šablon projektů (XML vs. Deklarativní Compose)
+
+Při zakládání nového projektu nabízí Android Studio několik různých šablon podle toho, jakým způsobem je konstruováno uživatelské rozhraní:
+
+### 1. Klasický imperativní přístup (XML Layouts)
+* **Empty Views Activity:** Základní a nejčastěji používaná šablona pro začátečníky. Vzhled obrazovky je oddělen do samostatného značkovacího XML souboru (`activity_main.xml`), se kterým lze pracovat v grafickém editoru tažením myší (Drag & Drop) nebo přímou editací kódu. V Kotlin kódu se pak na prvky odkazuje pomocí funkce `findViewById()`.
+* **Basic Views Activity:** Rozšířená šablona, která kromě XML obsahuje předpřipravené plovoucí akční tlačítko (FAB), navigační lištu a architekturu fragmentů. Pro první výukové lekce se nedoporučuje z důvodu zbytečné počáteční složitosti.
+
+### 2. Moderní deklarativní přístup (Jetpack Compose)
+* **Empty Activity (s modrou ikonou):** Aktuální výchozí šablona doporučovaná Googlem pro moderní vývoj. Zcela opouští XML soubory i funkci `findViewById()`. Celé uživatelské rozhraní je psáno přímo v jazyce Kotlin pomocí skládání speciálních funkcí (tzv. `@Composable` funkcí).
+* **Princip deklarativního UI:** Na rozdíl od imperativního přístupu (kde je prvku v XML přiřazeno ID a následně je mu kódem ručně měněn text či barva) se v deklarativním přístupu pouze popisuje, *jak má UI vypadat v závislosti na aktuálním stavu dat*. Pokud se stav změní, Compose automaticky překreslí pouze ty prvky, kterých se změna týká. Tento přístup je vyžadován výhradně v jazyce Kotlin a předpokládá hlubší znalost funkcionálního programování.

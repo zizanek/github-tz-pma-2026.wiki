@@ -38,7 +38,7 @@ Při vytváření virtuálního zařízení v **Device Manageru** je doporučeno
 
 ---
 
-## 4. Testovací projekt: Minihra „Uhodni číslo (1 až 100)“
+## 4. Testovací projekt: Minihra „Uhodni číslo (1 až 100)“ (XML + Kotlin)
 
 Ukázkový projekt demonstruje propojení grafického rozhraní (XML) s logikou (Kotlin), zpracování uživatelského vstupu, přetypování a větvení kódu.
 
@@ -46,6 +46,7 @@ Ukázkový projekt demonstruje propojení grafického rozhraní (XML) s logikou 
 
 Veškerý kód v souboru se nahradí tímto zápisem:
 
+```xml
     <?xml version="1.0" encoding="utf-8"?>
     <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
         xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -122,14 +123,15 @@ Veškerý kód v souboru se nahradí tímto zápisem:
             app:layout_constraintTop_toBottomOf="@id/textResult" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
-
+```
 ---
 
 ### Krok 2: Logika aplikace (`MainActivity.kt`)
 
 Je nutné zkontrolovat první řádek balíčku (`package ...`), aby odpovídal danému projektu, a zbytek souboru se nahradí:
 
-    package com.example.myapp001
+```kotlin 
+   package com.example.myapp001
 
     import android.graphics.Color
     import android.os.Bundle
@@ -219,7 +221,7 @@ Je nutné zkontrolovat první řádek balíčku (`package ...`), aby odpovídal 
             }
         }
     }
-
+```
 ---
 
 ## 5. Spuštění projektu
@@ -240,4 +242,174 @@ Při zakládání nového projektu nabízí Android Studio několik různých š
 
 ### 2. Moderní deklarativní přístup (Jetpack Compose)
 * **Empty Activity (s modrou ikonou):** Aktuální výchozí šablona doporučovaná Googlem pro moderní vývoj. Zcela opouští XML soubory i funkci `findViewById()`. Celé uživatelské rozhraní je psáno přímo v jazyce Kotlin pomocí skládání speciálních funkcí (tzv. `@Composable` funkcí).
-* **Princip deklarativního UI:** Na rozdíl od imperativního přístupu (kde je prvku v XML přiřazeno ID a následně je mu kódem ručně měněn text či barva) se v deklarativním přístupu pouze popisuje, *jak má UI vypadat v závislosti na aktuálním stavu dat*. Pokud se stav změní, Compose automaticky překreslí pouze ty prvky, kterých se změna týká. Tento přístup je vyžadován výhradně v jazyce Kotlin a předpokládá hlubší znalost funkcionálního programování.
+* **Princip deklarativního UI:** Na rozdíl od imperativního přístupu (kde je prvku v XML přiřazeno ID a následně je mu kódem ručně měněn text či barva) se v deklarativním přístupu pouze popisuje, *jak má UI vypadat v závislosti na aktuálním stavu dat*. Pokud se stav (`State`) změní, Compose automaticky překreslí (rekomponuje) pouze ty prvky, kterých se změna týká. Tento přístup je vyžadován výhradně v jazyce Kotlin a předpokládá hlubší znalost funkcionálního programování.
+
+---
+
+## 7. Alternativní implementace v Jetpack Compose
+
+Pokud je při vytváření nového projektu zvolena moderní šablona **Empty Activity**, XML soubory se v projektu nevyskytují. Celá minihra je zapsána v jediném souboru `MainActivity.kt`.
+
+Obsah souboru `MainActivity.kt` se nahradí následujícím kódem (první řádek `package ...` je nutné zachovat dle vytvořeného projektu):
+
+```kotlin
+    package com.example.myapp001
+
+    import android.os.Bundle
+    import androidx.activity.ComponentActivity
+    import androidx.activity.compose.setContent
+    import androidx.activity.enableEdgeToEdge
+    import androidx.compose.foundation.layout.Arrangement
+    import androidx.compose.foundation.layout.Column
+    import androidx.compose.foundation.layout.Spacer
+    import androidx.compose.foundation.layout.fillMaxSize
+    import androidx.compose.foundation.layout.fillMaxWidth
+    import androidx.compose.foundation.layout.height
+    import androidx.compose.foundation.layout.padding
+    import androidx.compose.foundation.layout.width
+    import androidx.compose.foundation.text.KeyboardActions
+    import androidx.compose.foundation.text.KeyboardOptions
+    import androidx.compose.material3.Button
+    import androidx.compose.material3.OutlinedTextField
+    import androidx.compose.material3.Scaffold
+    import androidx.compose.material3.Text
+    import androidx.compose.runtime.Composable
+    import androidx.compose.runtime.getValue
+    import androidx.compose.runtime.mutableIntStateOf
+    import androidx.compose.runtime.mutableStateOf
+    import androidx.compose.runtime.remember
+    import androidx.compose.runtime.setValue
+    import androidx.compose.ui.Alignment
+    import androidx.compose.ui.Modifier
+    import androidx.compose.ui.graphics.Color
+    import androidx.compose.ui.platform.LocalFocusManager
+    import androidx.compose.ui.text.font.FontWeight
+    import androidx.compose.ui.text.input.ImeAction
+    import androidx.compose.ui.text.input.KeyboardType
+    import androidx.compose.ui.text.style.TextAlign
+    import androidx.compose.ui.unit.dp
+    import androidx.compose.ui.unit.sp
+    import kotlin.random.Random
+
+    class MainActivity : ComponentActivity() {
+        override fun onCreate(savedInstanceState: Bundle?) {
+            super.onCreate(savedInstanceState)
+            enableEdgeToEdge()
+            setContent {
+                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                    GuessNumberGame(modifier = Modifier.padding(innerPadding))
+                }
+            }
+        }
+    }
+
+    @Composable
+    fun GuessNumberGame(modifier: Modifier = Modifier) {
+        val focusManager = LocalFocusManager.current
+
+        // Stavy aplikace (při změně hodnoty dochází k automatickému překreslení UI)
+        var secretNumber by remember { mutableIntStateOf(Random.nextInt(1, 101)) }
+        var inputGuess by remember { mutableStateOf("") }
+        var resultMessage by remember { mutableStateOf("Zadej číslo a zkus štěstí!") }
+        var messageColor by remember { mutableStateOf(Color.DarkGray) }
+        var attempts by remember { mutableIntStateOf(0) }
+        var isGameOver by remember { mutableStateOf(false) }
+
+        val onProcessGuess: () -> Unit = {
+            focusManager.clearFocus()
+
+            if (isGameOver) {
+                secretNumber = Random.nextInt(1, 101)
+                attempts = 0
+                isGameOver = false
+                resultMessage = "Nová hra! Zadej číslo od 1 do 100."
+                messageColor = Color.DarkGray
+                inputGuess = ""
+            } else {
+                val guess = inputGuess.toIntOrNull()
+                if (guess == null || guess !in 1..100) {
+                    resultMessage = "Zadej platné číslo mezi 1 a 100!"
+                    messageColor = Color.Red
+                } else {
+                    attempts++
+                    when {
+                        guess < secretNumber -> {
+                            resultMessage = "PŘIDEJ! Moje číslo je VĚTŠÍ ⬆️"
+                            messageColor = Color(0xFF2196F3)
+                        }
+                        guess > secretNumber -> {
+                            resultMessage = "UBER! Moje číslo je MENŠÍ ⬇️"
+                            messageColor = Color(0xFFFF9800)
+                        }
+                        else -> {
+                            resultMessage = "TREFIL JSI TO! 🎉 ($secretNumber)"
+                            messageColor = Color(0xFF4CAF50)
+                            isGameOver = true
+                        }
+                    }
+                    inputGuess = ""
+                }
+            }
+        }
+
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .padding(24.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = "Myslím si číslo od 1 do 100",
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            OutlinedTextField(
+                value = inputGuess,
+                onValueChange = { if (it.length <= 3) inputGuess = it },
+                label = { Text("Tvůj tip") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Number,
+                    imeAction = ImeAction.Done
+                ),
+                keyboardActions = KeyboardActions(onDone = { onProcessGuess() }),
+                modifier = Modifier.width(160.dp)
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Button(
+                onClick = onProcessGuess,
+                modifier = Modifier.width(160.dp)
+            ) {
+                Text(
+                    text = if (isGameOver) "Hrát znovu" else "Tipnout",
+                    fontSize = 18.sp
+                )
+            }
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            Text(
+                text = resultMessage,
+                fontSize = 20.sp,
+                color = messageColor,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = "Počet pokusů: $attempts",
+                fontSize = 16.sp,
+                color = Color.Gray
+            )
+        }
+    }
+```

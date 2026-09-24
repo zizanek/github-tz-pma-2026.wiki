@@ -4,13 +4,15 @@ Tento návod slouží pro rychlou orientaci v prostředí Android Studia, vysvě
 
 ---
 
-## 1. Základní pojmy: IDE vs. SDK vs. AVD
+## 1. Základní pojmy: IDE vs. SDK vs. AVD vs. Gradle
 
-Před začátkem vývoje je nutné rozlišovat tři základní součásti:
+Před začátkem vývoje je nutné rozlišovat základní součásti celého ekosystému:
 
 * **Android Studio (IDE):** Samotný program / vývojové prostředí od Googlu postavené na platformě IntelliJ IDEA. Slouží k psaní kódu, návrhu grafiky a ladění chyb.
-* **Android SDK (Software Development Kit):** Balík nástrojů, překladačů a knihoven Androidu. Bez SDK počítač nerozumí kódu Androidu a nedokáže aplikaci zkompilovat do formátu `.apk`. Standardně leží v uživatelském profilu systému (`AppData/Local/Android/Sdk`).
+* **Android SDK (Software Development Kit):** Balík nástrojů, překladačů a systémových knihoven Androidu. Bez SDK počítač nerozumí kódu Androidu a nedokáže aplikaci zkompilovat do balíčku `.apk`. Standardně leží v uživatelském profilu systému (`AppData/Local/Android/Sdk`).
 * **AVD (Android Virtual Device):** Emulátor – virtuální telefon běžící přímo v okně na počítači. K běhu vyžaduje stažený systémový obraz (System Image) z SDK. Pokud je na PC nedostatek paměti RAM, lze emulátor nahradit fyzickým telefonem připojeným přes USB kabel s povoleným *Ladením USB*.
+* **Gradle a složka `.gradle`:** Automatizační nástroj pro sestavování projektů (Build System). Má na starosti stahování externích knihoven z internetu, kompilaci kódu a zabalení všech prostředků do výsledné aplikace. 
+  * Složka `.gradle` v domovském adresáři uživatele (`C:\Users\<Uzivatel>\.gradle`) slouží jako centrální mezipaměť (cache). Ukládají se sem všechny jednou stažené knihovny a verze Gradle wrapperu, aby se při každém novém sestavení nemusely stahovat ze sítě znovu.
 
 ---
 

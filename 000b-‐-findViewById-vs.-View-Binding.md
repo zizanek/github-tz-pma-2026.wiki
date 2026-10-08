@@ -10,90 +10,103 @@ Při tomto přístupu je nutné každý prvek z XML vyhledat v hierarchii zobraz
 
 ### Příklad zápisu:
 
-    class MainActivity : AppCompatActivity() {
+```kotlin
+class MainActivity : AppCompatActivity() {
 
-        override fun onCreate(savedInstanceState: Bundle?) {
-            super.onCreate(savedInstanceState)
-            setContentView(R.layout.activity_main)
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
 
-            // Každý prvek se musí ručně navázat a přetypovat
-            val textTitle = findViewById<TextView>(R.id.textTitle)
-            val editGuess = findViewById<EditText>(R.id.editGuess)
-            val btnSubmit = findViewById<Button>(R.id.btnSubmit)
+        // Každý prvek se musí ručně vyhledat se zadáním jeho typu
+        val textTitle = findViewById<TextView>(R.id.textTitle)
+        val editGuess = findViewById<EditText>(R.id.editGuess)
+        val btnSubmit = findViewById<Button>(R.id.btnSubmit)
 
-            btnSubmit.setOnClickListener {
-                textTitle.text = editGuess.text.toString()
-            }
+        btnSubmit.setOnClickListener {
+            textTitle.text = editGuess.text.toString()
         }
     }
+}
+```
 
 ### Nevýhody `findViewById`:
-* **Riziko pádu aplikace (Null Safety):** Pokud je zadáno neexistující ID nebo ID z jiného layoutu, aplikace při běhu spadne s chybou `NullPointerException`.
+
+* **Riziko pádu aplikace (Null Safety):** Pokud je zadáno ID, které v projektu vůbec neexistuje, kód se nezkompiluje. Pokud však ID existuje, ale příslušný prvek není v aktuálně načteném layoutu, metoda `findViewById` vrátí `null`. Následné použití takové reference může způsobit pád aplikace s chybou `NullPointerException`.
 * **Typová nebezpečnost (Type Safety):** Pokud je v kódu uveden nesprávný typ (např. `findViewById<Button>(R.id.textTitle)` u textového pole), kód se zkompiluje, ale aplikace spadne za běhu na `ClassCastException`.
-* **Pomalost a nepřehlednost:** Při desítkách prvků na obrazovce vznikají desítky řádků opakujícího se kódu („boilerplate“).
+* **Nepřehlednost a opakující se kód:** Při desítkách prvků na obrazovce vznikají desítky řádků opakujícího se kódu („boilerplate“). Metoda navíc vyhledává prvek v hierarchii pohledů, ale při běžném použití nemusí být rozdíl ve výkonu významný.
 
 ---
 
 ## 2. Moderní přístup: View Binding
 
-**View Binding** je nástroj, který pro každý XML layout automaticky vygeneruje odpovídající vazební třídu (tzv. *binding class*). 
+**View Binding** je nástroj, který pro každý XML layout automaticky vygeneruje odpovídající vazební třídu (tzv. *binding class*), pokud není daný layout z generování výslovně vyloučen.
+
 Název této třídy vznikne převedením názvu XML souboru do velbloudí notace s příponou `Binding`:
+
 * `activity_main.xml` ➔ vygeneruje třídu `ActivityMainBinding`
 * `item_bike.xml` ➔ vygeneruje třídu `ItemBikeBinding`
 
-Všechny prvky, které mají v XML přiřazené `android:id`, jsou v této třídě přímo dostupné jako silně typované proměnné.
+Všechny prvky, které mají v XML přiřazené `android:id`, jsou v této třídě přímo dostupné jako silně typované vlastnosti.
 
 ---
 
 ## 3. Postup aktivace View Bindingu v projektu
 
 ### Krok 1: Povolení v `build.gradle.kts` (Module :app)
+
 Uvnitř konfiguračního bloku `android { ... }` se zapne funkce `viewBinding`:
 
-    android {
-        ...
-        buildFeatures {
-            viewBinding = true
-        }
-    }
+```kotlin
+android {
+    // Ostatní nastavení projektu
 
-Po úpravě souboru se provede synchronizace kliknutím na **Sync Now** vpravo nahoře.
+    buildFeatures {
+        viewBinding = true
+    }
+}
+```
+
+Po úpravě souboru se provede synchronizace kliknutím na **Sync Now** v horní části editoru.
 
 ---
 
 ### Krok 2: Použití v `MainActivity.kt`
 
-    class MainActivity : AppCompatActivity() {
+```kotlin
+class MainActivity : AppCompatActivity() {
 
-        // 1. Deklarace binding objektu s odloženou inicializací
-        private lateinit var binding: ActivityMainBinding
+    // 1. Deklarace binding objektu s odloženou inicializací
+    private lateinit var binding: ActivityMainBinding
 
-        override fun onCreate(savedInstanceState: Bundle?) {
-            super.onCreate(savedInstanceState)
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
 
-            // 2. Nafouknutí (inflate) layoutu do binding instance
-            binding = ActivityMainBinding.inflate(layoutInflater)
+        // 2. Nafouknutí (inflate) layoutu do binding instance
+        binding = ActivityMainBinding.inflate(layoutInflater)
 
-            // 3. Nastavení kořenového pohledu (root) do okna aktivity
-            setContentView(binding.root)
+        // 3. Nastavení kořenového pohledu (root) do okna aktivity
+        setContentView(binding.root)
 
-            // 4. Přímý a bezpečný přístup k prvkům přes 'binding.<id>'
-            binding.btnSubmit.setOnClickListener {
-                binding.textTitle.text = binding.editGuess.text.toString()
-            }
+        // 4. Přímý a bezpečný přístup k prvkům přes 'binding.<id>'
+        binding.btnSubmit.setOnClickListener {
+            binding.textTitle.text = binding.editGuess.text.toString()
         }
     }
+}
+```
 
 ### Co znamená odložená inicializace (`lateinit var`)
 
-V jazyce Kotlin každá běžná proměnná na úrovni třídy musí mít okamžitě přiřazenou výchozí hodnotu, nebo musí být označena jako povoleně prázdná (`null`), např. `var binding: ActivityMainBinding? = null`.
+V jazyce Kotlin musí mít běžná vlastnost na úrovni třídy přiřazenou výchozí hodnotu, být inicializována v konstruktoru, nebo musí být její inicializace vyřešena jiným podporovaným způsobem. Jednou z možností je povolit hodnotu `null`, např. `var binding: ActivityMainBinding? = null`.
 
-U aktivit v Androidu však nastává specifický problém:
-* Instance třídy `MainActivity` je vytvářena samotným systémem ještě předtím, než je připraveno okno aplikace a nafouknuto grafické rozhraní.
-* Pomocný objekt `layoutInflater`, který je nutný pro vytvoření `ActivityMainBinding`, je k dispozici až uvnitř metody životního cyklu `onCreate()`.
-* Proměnnou `binding` je nutné deklarovat na úrovni třídy (jako členskou proměnnou), aby byla přístupná nejen v `onCreate()`, ale i v jakékoli další metodě či obsluze událostí.
+U aktivit v Androidu však nastává specifická situace:
+
+* Instance třídy `MainActivity` je vytvářena samotným systémem ještě předtím, než je připraveno grafické rozhraní aplikace.
+* Objekt `binding` se obvykle vytváří až uvnitř metody životního cyklu `onCreate()`, kde se připravuje uživatelské rozhraní aktivity. Pomocný objekt `layoutInflater`, který slouží k vytvoření `ActivityMainBinding`, však není dostupný výhradně v metodě `onCreate()`.
+* Proměnnou `binding` deklarujeme na úrovni třídy (jako členskou vlastnost), pokud k ní chceme přistupovat nejen v `onCreate()`, ale také v dalších metodách či obsluze událostí. Pokud ji potřebujeme pouze uvnitř `onCreate()`, může být deklarována jako lokální proměnná a `lateinit` není nutný.
 
 Klíčové slovo **`lateinit`** (zkratka pro *late initialization* – pozdní/odložená inicializace) říká překladači Kotlinu:
+
 1. *„Tato proměnná v okamžiku vzniku třídy ještě nemá hodnotu, ale slibuji, že jí platnou hodnotu přiřadím dříve, než ji kdekoli poprvé použiji.“*
 2. Umožňuje vyhnout se neustálému ověřování na hodnotu null (`binding?.` nebo `binding!!`) v celém dalším kódu.
 3. Pokud by byla hodnota z proměnné čtena před jejím přiřazením v `onCreate()`, aplikace selže na jasně definovanou výjimku `UninitializedPropertyAccessException`.
@@ -105,15 +118,17 @@ Klíčové slovo **`lateinit`** (zkratka pro *late initialization* – pozdní/o
 | Vlastnost | `findViewById` | `View Binding` |
 |---|---|---|
 | **Způsob získání reference** | Ruční volání funkce pro každý prvek zvlášť. | Automaticky generované vlastnosti přes objekt `binding`. |
-| **Typová bezpečnost (Type Safety)** | **Ne** – hrozí pád při záměně typu (`Button` místo `TextView`). | **Ano** – typ prvku je pevně určen z XML v době kompilace. |
-| **Bezpečnost proti pádu (Null Safety)** | **Ne** – hrozí pád při překlepu v ID prvku. | **Ano** – pokud prvek v layoutu neexistuje, kód se vůbec nezkompiluje. |
-| **Rychlost sestavení projektu** | Bez vlivu na kompilaci. | Minimální dopad na délku sestavování (pouze se vygenerují třídy). |
+| **Typová bezpečnost (Type Safety)** | **Ne** – hrozí pád při záměně typu (`Button` místo `TextView`). | **Ano** – typ prvku je určen z XML v době kompilace. |
+| **Bezpečnost proti pádu (Null Safety)** | **Nižší** – pokud ID existuje, ale prvek není v aktuálním layoutu, metoda vrátí `null` a následné použití může způsobit pád aplikace. | **Vyšší** – pokud ID v layoutu neexistuje, přístup k němu se obvykle nezkompiluje. U některých variant layoutu však může být vygenerovaná reference nullable. |
+| **Rychlost sestavení projektu** | Nevyžaduje generování vazebních tříd. | Obvykle malý dopad na délku sestavování (generují se vazební třídy). |
 | **Množství kódu (Boilerplate)** | Velké – desítky řádků definic proměnných. | Malé – stačí pouze inicializace objektu `binding`. |
 
 ---
 
 ## 5. Shrnutí pro výuku
 
-Pro začátečníky je vhodné začít ukázkou `findViewById`, na které lze jednoduše vysvětlit samotnou podstatu propojování XML rozhraní s logickým kódem. 
+Pro začátečníky je vhodné začít ukázkou `findViewById`, na které lze jednoduše vysvětlit samotnou podstatu propojování XML rozhraní s logickým kódem.
 
-Jakmile jsou základy pochopeny, je doporučeno přejít na **View Binding**, protože eliminuje časté překlepy v názvech ID a představuje průmyslový standard pro práci s XML layouty v moderním Androidu.
+Jakmile jsou základy pochopeny, je doporučeno přejít na **View Binding**, protože eliminuje časté překlepy v názvech ID a představuje doporučený moderní způsob přístupu k prvkům XML layoutů v Androidu.
+
+**Poznámka:** View Binding se používá při tvorbě uživatelského rozhraní pomocí XML layoutů. Při použití moderního deklarativního přístupu **Jetpack Compose** není View Binding potřeba, protože uživatelské rozhraní se vytváří přímo v Kotlinu.

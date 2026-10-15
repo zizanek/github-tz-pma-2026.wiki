@@ -91,7 +91,7 @@ Pro změnu barvy výběrového puntíku nebo fajfky je určen atribut **`app:but
 
 ---
 
-## 4. Shrnutí pravidel pro výuku
+## 4. Shrnutí pravidel
 
 * **Jednotnost aplikace:** Vždy je preferována **globální změna v `themes.xml`**, aby aplikace působila konzistentním dojmem a barvy nebyly duplikovány v desítkách XML souborů.
 * **Tlačítka v Material 3:** Pro barvu tlačítka se používá výhradně **`app:backgroundTint`**, nikoli `android:background`.

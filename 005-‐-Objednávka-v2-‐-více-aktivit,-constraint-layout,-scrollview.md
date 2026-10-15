@@ -27,7 +27,7 @@ Rozložme si řádek na jednotlivé části:
 | `->` | Odděluje parametry od příkazů |
 | `updatePrice()` | Zavolá naši funkci pro výpočet ceny |
 
-### 6.2 Co je lambda výraz?
+### 6.2 Co je lambda výraz (Lambda Expression)? 
 
 Lambda je **funkce bez názvu**, kterou můžeme napsat přímo tam, kde ji potřebujeme.
 

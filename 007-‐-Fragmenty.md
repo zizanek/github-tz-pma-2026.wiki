@@ -113,8 +113,6 @@ Při práci s fragmenty využíváme tzv. **`FragmentManager`** (správce fragme
 
 Otevřete `MainActivity.kt` a upravte jej následovně:
 
-- kód bude doplněn po hodině
-
 ```kotlin
 package com.example.vaseslozka // Nezapomeňte zkontrolovat svůj název balíčku!
 

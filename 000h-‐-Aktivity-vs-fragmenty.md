@@ -40,3 +40,43 @@ Vývoj na Androidu se neustále posouvá. Pokud dnes zakládáte nový projekt (
 3. **Sdílení dat přes ViewModel:** Už si neposíláme složitá data z jedné obrazovky na druhou. Fragmenty si data tahají z jednoho centrálního `ViewModelu`, který přežije i otočení displeje.
 
 *Poznámka k Jetpack Compose:* V nejmodernějším deklarativním přístupu (Jetpack Compose) koncept Fragmentů postupně mizí úplně. Místo nich se používají tzv. `Composable` funkce, ale princip jedné "hostující" Aktivity a rychlého přeskládávání vnitřního obsahu zůstává stejný.
+
+## Kdy použít více Fragmentů a kdy raději novou Aktivitu?
+
+Ačkoliv je dnešním standardem tzv. **Single-Activity Architecture** (jedna hlavní Aktivita a zbytek aplikace tvoří Fragmenty), v praxi narazíme na situace, kdy je lepší použít více Fragmentů, i na situace, kdy se bez druhé Aktivity neobejdeme.
+
+### Typické případy (Use Cases) pro více Fragmentů
+
+Fragmenty jsou vhodné tam, kde potřebujeme plynule měnit obsah obrazovky bez přerušení uživatelského zážitku.
+
+1. **Spodní navigace (Bottom Navigation)**
+   * **Příklad:** Instagram, Spotify, YouTube.
+   * **Proč:** Uživatel přepíná mezi "Domů", "Hledání" a "Profil". Hlavní Aktivita drží spodní lištu neustále zobrazenou a pouze vyměňuje Fragmenty v prostoru nad ní.
+2. **Krokoví průvodci (Wizards) a Onboarding**
+   * **Příklad:** Průvodce první instalací aplikace nebo vícekrokový košík v e-shopu (1. Košík -> 2. Doprava -> 3. Platba).
+   * **Proč:** Sdílíte jeden `ViewModel` s rozpracovanou objednávkou. Změna obrazovky je plynulá a rychlá.
+3. **Master-Detail zobrazení (Tablety)**
+   * **Příklad:** E-mailový klient na tabletu.
+   * **Proč:** Na telefonu vidíte nejprve seznam (Fragment A) a po kliknutí detail (Fragment B). Na velkém displeji tabletu ale můžete zobrazit oba Fragmenty vedle sebe ve stejné Aktivitě.
+4. **Záložky (Tabs / ViewPager)**
+   * **Příklad:** WhatsApp (Přepínání mezi Chaty, Statusy a Hovory přejetím prstu do strany).
+   * **Proč:** Každá záložka je jeden Fragment. Zajišťuje to plynulé animace a posouvání (swiping) mezi obrazovkami.
+
+---
+
+### Kdy dává smysl vytvořit druhou Aktivitu?
+
+I v moderních aplikacích existují pádné důvody, proč vytvořit zcela novou Aktivitu. Většinou jde o situace, kdy obrazovka představuje **zcela odlišný kontext** nebo potřebuje **oddělený životní cyklus**.
+
+1. **Obrazovka volaná z jiné aplikace (Deep Linking / Share)**
+   * **Příklad:** Vaše aplikace má funkci "Sdílet fotku". Uživatel je v Galerii, klikne na sdílení a vybere vaši aplikaci.
+   * **Proč:** V tomto případě nechcete spouštět celou vaši hlavní aplikaci (s menu a navigací). Otevřete jen jednu malou, specializovanou Aktivitu pro příjem fotky, která se chová jako vyskakovací okno.
+2. **Přihlášení vs. Hlavní aplikace (Login Flow)**
+   * **Příklad:** Aplikace vyžadující přihlášení (např. bankovnictví).
+   * **Proč:** Je velmi běžné mít `LoginActivity` a `MainActivity`. Jakmile se uživatel úspěšně přihlásí, `LoginActivity` se trvale ukončí (`finish()`) a spustí se `MainActivity`. Uživatel se tak tlačítkem "Zpět" omylem nevrátí na přihlašovací obrazovku.
+3. **Přehrávač videa nebo fotoaparát**
+   * **Příklad:** Aplikace jako YouTube nebo spuštění skeneru QR kódů.
+   * **Proč:** Přehrávač videa často vyžaduje specifická systémová nastavení (např. vynucené přetočení na šířku, skrytí horní systémové lišty, zamezení zhasnutí displeje). Je mnohem jednodušší tyto vlastnosti vnutit jedné izolované Aktivitě než je složitě zapínat a vypínat v rámci jednoho Fragmentu.
+4. **Otevření aplikace přes Notifikaci**
+   * **Příklad:** Kliknutí na notifikaci o nové zprávě.
+   * **Proč:** Někdy chcete uživatele z notifikace vzít přímo do detailu zprávy bez toho, aby musel procházet úvodní obrazovkou. Samostatná Aktivita (nebo specializovaná část navigace) tento přímý vstup usnadňuje.

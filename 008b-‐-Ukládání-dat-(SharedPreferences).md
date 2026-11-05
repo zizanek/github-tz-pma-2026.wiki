@@ -129,10 +129,41 @@ class SettingsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // logika TO-DO    
+        // 1. Získání SharedPreferences (Vytvoří "trezor" s názvem GamerProfile)
+        val sharedPref = requireActivity().getSharedPreferences("GamerProfile", Context.MODE_PRIVATE)
 
-        
-        
+        // 2. Načtení uložených dat ihned po otevření obrazovky (výchozí hodnoty jsou prázdné)
+        val savedName = sharedPref.getString("NICKNAME", "")
+        val isHardcore = sharedPref.getBoolean("HARDCORE", false)
+
+        // Propsání načtených dat do UI
+        binding.etNickname.setText(savedName)
+        binding.switchHardcoreMode.isChecked = isHardcore
+
+        // 3. Reakce na kliknutí tlačítka Uložit
+        binding.btnSave.setOnClickListener {
+            val currentName = binding.etNickname.text.toString()
+            val currentHardcore = binding.switchHardcoreMode.isChecked
+
+            // Příprava dat k zápisu
+            val editor = sharedPref.edit()
+            editor.putString("NICKNAME", currentName)
+            editor.putBoolean("HARDCORE", currentHardcore)
+
+            // --- SIMULACE PROBLÉMU: Zablokování UI ---
+            // Metoda commit() ukládá data na disk synchronně. Uložení dvou slov
+            // by bylo bleskové. My zde ale uspáním vlákna simulujeme situaci,
+            // jako by metoda commit() právě ukládala 10 MB soubor
+            // nebo zápis probíhal na pomalé úložiště staršího telefonu.
+            // VŠIMNĚTE SI: Tlačítko sice vizuálně normálně "odcvakne" (díky
+            // samostatnému grafickému vláknu), ale aplikace jako taková zamrzne!
+            // Zkuste hned po kliknutí přepnout Switch - nepůjde to, aplikace je hluchá.
+            Thread.sleep(3000)
+            editor.commit() // Skutečný synchronní zápis
+
+            // Zobrazení Toast notifikace (Jednoduchá bublina, na kterou nejde kliknout)
+            Toast.makeText(requireContext(), "Uloženo starou cestou", Toast.LENGTH_SHORT).show()
+        }
     }
 
     override fun onDestroyView() {

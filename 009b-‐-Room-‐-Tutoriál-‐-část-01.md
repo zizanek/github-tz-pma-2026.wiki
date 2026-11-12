@@ -98,6 +98,37 @@ Provedeme **Sync Project with Gradle Files**.
 
 **Pozor:** KSP musí být v celém projektu deklarováno ve stejné verzi. Pokud je již načtena jiná verze, musíme nejprve odstranit konflikt.
 
+### Co je KSP a proč ho Room potřebuje?
+
+**KSP (Kotlin Symbol Processing)** je nástroj, který během kompilace pomáhá automaticky generovat programový kód.
+
+Například u Room používáme anotace:
+- `@Entity` – označuje databázovou tabulku.
+- `@Dao` – označuje rozhraní pro práci s databází.
+- `@Database` – označuje hlavní databázovou třídu.
+
+#### Jak to funguje?
+
+1. **My** napíšeme, co má databáze obsahovat a umět.
+2. **KSP** prozkoumá náš Kotlin kód, najde anotace a předá informace Room Compileru.
+3. **Room Compiler** podle nich automaticky vygeneruje potřebný databázový kód.
+
+#### Proč to Room neumí sám?
+
+Room ví, **jaký databázový kód má vytvořit**, ale pro analýzu Kotlin kódu využívá KSP.
+
+Mohl by mít vlastní nástroj pro čtení Kotlin kódu, ale bylo by to zbytečné. KSP je univerzální nástroj, který používají i jiné knihovny.
+
+#### Jednoduché přirovnání – stavba domu
+
+- **My = architekt** – navrhneme, co chceme.
+- **KSP = technik** – přečte projektovou dokumentaci.
+- **Room Compiler = stavitel** – podle dokumentace vytvoří potřebný kód.
+
+**Shrnutí:** Room umí generovat databázový kód, ale KSP mu pomáhá porozumět našemu Kotlin programu.
+
+---
+---
 
 ## 1) Databázová vrstva aplikace - gradle soubory
 

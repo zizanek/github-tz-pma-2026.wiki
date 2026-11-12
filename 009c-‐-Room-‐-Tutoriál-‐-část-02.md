@@ -101,6 +101,7 @@ package com.example.myapp009amynotehub.data
 
 import android.content.Context
 import androidx.room3.Room
+import androidx.sqlite.driver.AndroidSQLiteDriver
 
 object NoteHubDatabaseInstance {
 
@@ -121,7 +122,8 @@ object NoteHubDatabaseInstance {
                 NoteHubDatabase::class.java,
                 "notehub_database"
             )
-                
+
+                //.setDriver(AndroidSQLiteDriver()) // NOVINKA V ROOM 3: Nastavení ovladače pro Android
                 .build()
             INSTANCE = instance
             instance

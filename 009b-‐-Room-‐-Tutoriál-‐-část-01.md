@@ -18,12 +18,12 @@ class MainActivity : AppCompatActivity() {
 
         // 2. Inicializace (nafouknutí) layoutu přes ViewBinding
         binding = ActivityMainBinding.inflate(layoutInflater)
-        
+
         // 3. Zobrazení kořenového elementu (místo původního R.layout.activity_main)
         setContentView(binding.root)
 
         // 4. Využití bindingu i pro EdgeToEdge insets (místo findViewById(R.id.main) použijeme binding.main)
-        ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets

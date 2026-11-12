@@ -9,8 +9,8 @@
 ```kotlin
 package com.example.myapp009amynotehub.data
 
-import androidx.room.Entity
-import androidx.room.PrimaryKey
+import androidx.room3.Entity
+import androidx.room3.PrimaryKey
 
 @Entity(tableName = "note_table")
 data class Note(
@@ -18,6 +18,7 @@ data class Note(
     val title: String, // Název poznámky
     val content: String // Obsah poznámky
 )
+
 ```
 
 ## 3) Databázová vrstva aplikace - Dao - NoteDao.kt

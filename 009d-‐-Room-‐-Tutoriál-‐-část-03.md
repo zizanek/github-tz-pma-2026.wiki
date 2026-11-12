@@ -165,9 +165,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import com.example.myapp012amynotehub.data.Note
-import com.example.myapp012amynotehub.data.NoteHubDatabaseInstance
-import com.example.myapp012amynotehub.databinding.ActivityAddNoteBinding
+import com.example.myapp009amynotehub.data.Note
+import com.example.myapp009amynotehub.data.NoteHubDatabaseInstance
+import com.example.myapp009amynotehub.databinding.ActivityAddNoteBinding
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

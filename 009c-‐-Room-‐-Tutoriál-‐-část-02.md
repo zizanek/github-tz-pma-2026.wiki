@@ -66,7 +66,7 @@ interface NoteDao {
 
 - Ve složce `data` vytvoříme `class` soubor `NoteHubDatabase.kt`.
 - V něm definujeme třídu, která bude představovat hlavní databázovou třídu Room – bude určovat, jaké entity (tabulky) databáze obsahuje a jaké DAO poskytuje.
-- Bude se jednat o `abstract class`, protože protože Room automaticky vygeneruje její konkrétní implementaci při kompilaci.
+- Bude se jednat o `abstract class`, protože Room automaticky vygeneruje její konkrétní implementaci při kompilaci.
 - My pouze určujeme, jak má databáze vypadat, ale neimplementujeme její metody ručně.
 - Zjednodušeně: třída `NoteHubDatabase` je návrh databáze, podle kterého si Room vygeneruje vlastní „skutečnou“ třídu, kterou pak aplikace používá.
 
@@ -92,7 +92,7 @@ abstract class NoteHubDatabase : RoomDatabase() {
 
 - Ve složce `data` vytvoříme `object` soubor `NoteHubDatabaseInstance.kt`.
 - Jedná se o singleton, který se stará o přístup k databázi.
-- Tím zajistíme, že se databáze vytvoří jen jednou a používá se ve všech částech aplikace společně.
+- Tím zajistíme, že se databáze vytvoří jen jednou (v rámci procesu aplikace používáme jednu instanci databáze) a používá se ve všech částech aplikace společně.
 - _Poznámka: Singleton je návrhový vzor, který zajišťuje, že v celé aplikaci existuje právě jedna instance určité třídy - u databází je to důležité kvůli výkonu a správné synchronizaci přístupů k datům.._ 
 
 

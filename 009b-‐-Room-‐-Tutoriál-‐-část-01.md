@@ -7,10 +7,29 @@ buildFeatures {
 ```
 
 ```kotlin
-private lateinit var binding: ActivityMainBinding
+class MainActivity : AppCompatActivity() {
 
-binding = ActivityMainBinding.inflate(layoutInflater)
-setContentView(binding.root)
+    // 1. Deklarace bindingu na úrovni třídy, aby byl přístupný i v jiných metodách
+    private lateinit var binding: ActivityMainBinding
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+
+        // 2. Inicializace (nafouknutí) layoutu přes ViewBinding
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        
+        // 3. Zobrazení kořenového elementu (místo původního R.layout.activity_main)
+        setContentView(binding.root)
+
+        // 4. Využití bindingu i pro EdgeToEdge insets (místo findViewById(R.id.main) použijeme binding.main)
+        ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
+    }
+}
 
 ```
 

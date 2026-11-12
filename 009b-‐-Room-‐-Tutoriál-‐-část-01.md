@@ -33,6 +33,63 @@ class MainActivity : AppCompatActivity() {
 
 ```
 
+## 1) Nově: Databázová vrstva aplikace – Gradle soubory
+## 1) Databázová vrstva aplikace – Gradle soubory
+
+Dokumentace: https://developer.android.com/training/data-storage/room
+
+### 1. `gradle/libs.versions.toml`
+
+Do sekce `[versions]` přidáme:
+
+```toml
+ksp = "2.3.13"
+```
+
+Do sekce `[plugins]` přidáme:
+
+```toml
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+```
+
+### 2. Projektový `build.gradle.kts`
+
+Do bloku `plugins` přidáme:
+
+```kotlin
+alias(libs.plugins.ksp) apply false
+```
+
+- `apply false` – plugin deklarujeme, ale v kořenovém projektu ho neaktivujeme.
+
+### 3. Modulový `build.gradle.kts`
+
+Do bloku `plugins` přidáme:
+
+```kotlin
+alias(libs.plugins.ksp)
+```
+
+Do bloku `dependencies` přidáme:
+
+```kotlin
+val room_version = "3.0.3"
+
+implementation("androidx.room3:room3-runtime:$room_version")
+ksp("androidx.room3:room3-compiler:$room_version")
+```
+
+- **KSP** – generuje kód podle anotací.
+- **room3-runtime** – knihovna pro práci s databází.
+- **room3-compiler** – generuje implementace databáze a DAO z anotací `@Entity`, `@Dao`, `@Database`.
+
+### 4. Synchronizace
+
+Provedeme **Sync Project with Gradle Files**.
+
+**Pozor:** KSP musí být v celém projektu deklarováno ve stejné verzi. Pokud je již načtena jiná verze, musíme nejprve odstranit konflikt.
+
+
 ## 1) Databázová vrstva aplikace - gradle soubory
 
 https://developer.android.com/training/data-storage/room

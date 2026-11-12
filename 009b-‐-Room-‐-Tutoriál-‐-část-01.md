@@ -38,6 +38,7 @@ class MainActivity : AppCompatActivity() {
 https://developer.android.com/training/data-storage/room
 
 https://developer.android.com/training/data-storage/room#kts
+
 https://kotlinlang.org/docs/ksp-quickstart.html#add-a-processor
 
 

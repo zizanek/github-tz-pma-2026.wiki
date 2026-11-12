@@ -73,13 +73,13 @@ Je to speciální způsob práce s asynchronním kódem, který:
 Můžete si to představit tak, že RecyclerView je „prázdná tabulka“ a **Adapter je nástroj, který ji umí vyplnit daty**.
 
 ```kotlin
-package com.example.myapp012amynotehub
+package com.example.myapp009amynotehub
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.example.myapp012amynotehub.data.Note
-import com.example.myapp012amynotehub.databinding.ItemNoteBinding
+import com.example.myapp009amynotehub.data.Note
+import com.example.myapp009amynotehub.databinding.ItemNoteBinding
 
 class NoteAdapter : RecyclerView.Adapter<NoteAdapter.NoteViewHolder>() {
 

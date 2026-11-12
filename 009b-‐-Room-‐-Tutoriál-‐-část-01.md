@@ -40,6 +40,15 @@ Dokumentace: https://developer.android.com/training/data-storage/room
 
 ### a. `gradle/libs.versions.toml`
 
+libs.versions.toml – konfigurační soubor Gradlu, který slouží k centrální správě verzí knihoven a pluginů (tzv. _Version Catalog_).
+
+- [versions] – definuje verze knihoven a pluginů.
+- [libraries] – definuje používané knihovny.
+- [plugins] – definuje Gradle pluginy.
+
+**Výhoda:** Verze spravujeme na jednom místě a v souborech `build.gradle.kts` na ně odkazujeme pomocí `libs`.
+
+
 Do sekce `[versions]` přidáme:
 
 ```toml

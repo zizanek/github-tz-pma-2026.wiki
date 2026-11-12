@@ -34,11 +34,11 @@ class MainActivity : AppCompatActivity() {
 ```
 
 ## 1) Nově: Databázová vrstva aplikace – Gradle soubory
-## 1) Databázová vrstva aplikace – Gradle soubory
+
 
 Dokumentace: https://developer.android.com/training/data-storage/room
 
-### 1. `gradle/libs.versions.toml`
+### a. `gradle/libs.versions.toml`
 
 Do sekce `[versions]` přidáme:
 
@@ -52,7 +52,7 @@ Do sekce `[plugins]` přidáme:
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 ```
 
-### 2. Projektový `build.gradle.kts`
+### b. Projektový `build.gradle.kts`
 
 Do bloku `plugins` přidáme:
 
@@ -62,7 +62,7 @@ alias(libs.plugins.ksp) apply false
 
 - `apply false` – plugin deklarujeme, ale v kořenovém projektu ho neaktivujeme.
 
-### 3. Modulový `build.gradle.kts`
+### c. Modulový `build.gradle.kts`
 
 Do bloku `plugins` přidáme:
 
@@ -83,7 +83,7 @@ ksp("androidx.room3:room3-compiler:$room_version")
 - **room3-runtime** – knihovna pro práci s databází.
 - **room3-compiler** – generuje implementace databáze a DAO z anotací `@Entity`, `@Dao`, `@Database`.
 
-### 4. Synchronizace
+### d. Synchronizace
 
 Provedeme **Sync Project with Gradle Files**.
 

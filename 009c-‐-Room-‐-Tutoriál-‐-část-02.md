@@ -27,7 +27,7 @@ data class Note(
 - Jedná se o vytvoření DAO (Data Access Object) rozhraní, které nám umožní manipulaci s daty (CRUD operace) v tabulce Note.
 - DAO je rozhraní, které slouží jako prostředník mezi aplikací a databází.
 - V DAO definujeme metody pro práci s daty – tedy jak budeme z tabulky číst, vkládat, mazat nebo aktualizovat záznamy.
-- Room podle těchto metod automaticky vygeneruje potřebný SQL kód, takže ho nemusíme psát ručně.
+- Anotace `@Dao`: Funguje jako „objednávka“ pro Room. Říkáme jí, že tento soubor obsahuje naše požadavky na práci s databází, a Room podle nich na pozadí automaticky vygeneruje potřebný SQL kód a složitou logiku pro připojení, takže to nemusíme psát ručně.
 
 ```kotlin
 package com.example.myapp009amynotehub.data

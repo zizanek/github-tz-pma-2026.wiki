@@ -72,10 +72,10 @@ interface NoteDao {
 
 
 ```kotlin
-package com.example.myapp012amynotehub.data
+package com.example.myapp009amynotehub.data
 
-import androidx.room.Database
-import androidx.room.RoomDatabase
+import androidx.room3.Database
+import androidx.room3.RoomDatabase
 
 @Database(
     entities = [Note::class],

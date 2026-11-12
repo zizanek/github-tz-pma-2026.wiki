@@ -36,7 +36,9 @@ class MainActivity : AppCompatActivity() {
 ## 1) Nově: Databázová vrstva aplikace – Gradle soubory
 
 
-Dokumentace: https://developer.android.com/training/data-storage/room
+Dokumentace:
+- https://developer.android.com/training/data-storage/room
+- https://kotlinlang.org/docs/ksp-overview.html
 
 ### a. `gradle/libs.versions.toml`
 

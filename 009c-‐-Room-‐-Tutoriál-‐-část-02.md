@@ -97,16 +97,10 @@ abstract class NoteHubDatabase : RoomDatabase() {
 
 
 ```kotlin
-package com.example.myapp012amynotehub.data
+package com.example.myapp009amynotehub.data
 
 import android.content.Context
-import androidx.room.Room
-
-
-/**
- * Objekt, který zajišťuje, že v aplikaci bude existovat
- * pouze jedna instance databáze (tzv. Singleton).
- */
+import androidx.room3.Room
 
 object NoteHubDatabaseInstance {
 
@@ -115,6 +109,7 @@ object NoteHubDatabaseInstance {
        ostatní vlákna uvidí tu novou hodnotu hned — ne až po zpoždění z cache paměti. */
     @Volatile
     private var INSTANCE: NoteHubDatabase? = null
+
 
     /**
      * Vrátí instanci databáze. Pokud ještě neexistuje, vytvoří ji.
@@ -126,10 +121,12 @@ object NoteHubDatabaseInstance {
                 NoteHubDatabase::class.java,
                 "notehub_database"
             )
+                
                 .build()
             INSTANCE = instance
             instance
         }
     }
+
 }
 ```

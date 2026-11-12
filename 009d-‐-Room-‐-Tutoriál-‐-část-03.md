@@ -157,7 +157,7 @@
 ## 8) Vytvoření logiky pro přidání poznámky - AddNoteActivity.kt
 
 ```kotlin
-package com.example.myapp012amynotehub
+package com.example.myapp009amynotehub
 
 import android.os.Bundle
 import android.widget.Toast

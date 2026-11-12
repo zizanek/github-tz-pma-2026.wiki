@@ -30,14 +30,15 @@ data class Note(
 - Room podle těchto metod automaticky vygeneruje potřebný SQL kód, takže ho nemusíme psát ručně.
 
 ```kotlin
-package com.example.myapp012amynotehub.data
+package com.example.myapp009amynotehub.data
 
-import androidx.room.Dao
-import androidx.room.Delete
-import androidx.room.Insert
-import androidx.room.Query
-import androidx.room.Update
+import androidx.room3.Dao
+import androidx.room3.Delete
+import androidx.room3.Insert
+import androidx.room3.Query
+import androidx.room3.Update
 import kotlinx.coroutines.flow.Flow
+
 
 @Dao
 interface NoteDao {
@@ -57,6 +58,7 @@ interface NoteDao {
     // DELETE - Smaže poznámku
     @Delete
     suspend fun delete(note: Note)
+
 }
 ```
 

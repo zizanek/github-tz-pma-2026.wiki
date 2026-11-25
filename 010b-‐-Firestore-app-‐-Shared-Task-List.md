@@ -6,7 +6,7 @@ Zadáme adresu: https://console.firebase.google.com/
 
 Přidáme nový projekt.
 
-Zadáme jeho název např. `MyApp014aSharedTaskList` (pozn: já použiji `MyApp014aSharedTaskList2025`).
+Zadáme jeho název např. `MyApp010aSharedTaskList` (pozn: já použiji `MyApp010aSharedTaskList2025`).
 
 Zadáním názvu se nám vytvoří se nám také project ID - to případně můžeme upravit.
 

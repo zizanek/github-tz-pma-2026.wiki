@@ -1,0 +1,372 @@
+# 1) Vytvoření Firebase projektu
+
+Přihlásíme se ke Google účtu.
+
+Zadáme adresu: https://console.firebase.google.com/
+
+Přidáme nový projekt.
+
+Zadáme jeho název např. `MyApp014aSharedTaskList` (pozn: já použiji `MyApp014aSharedTaskList2025`).
+
+Zadáním názvu se nám vytvoří se nám také project ID - to případně můžeme upravit.
+
+V dalším kroku můžeme přidat možnosti Google Analytics - ale pro naše účely nepotřebujeme, takže toto vypneme. Je s tím totiž spojené další zbytečné nastavovaní (souhlasy apod.)
+
+Pokračujeme až k tlačítku Create project - projekt se následně chvíli připravuje.
+
+# 2) Propojení Android Studia s Firebase projektem
+
+Připojíme aplikaci k Firebase, aby se nám automaticky stáhl google-services.json a upravil Gradle.
+
+1. Otevřeme projekt **MyApp014aSharedTaskList** v Android Studiu.
+2. V horním menu klikneme na **Tools → Firebase**.
+3. V pravém panelu zvolíme **Cloud Firestore → Get started with Cloud Firestore**.
+4. V sekci **Connect your app to Firebase** klikneme na tlačítko **Connect to Firebase**.
+5. Vybereme náš vytvořený Firebase projekt.
+6. Potvrdíme připojení a počkáme na dokončení.
+
+<img width="651" height="326" alt="image" src="https://github.com/user-attachments/assets/46408ea3-0a33-4a40-8864-5711eb3226f3" />
+
+Po úspěšném připojení Android Studio automaticky:
+- stáhne soubor **google-services.json** do složky `app/`,
+
+https://firebase.google.com/docs/firestore/quickstart#android
+
+## 2.1) Vytvoření databáze ve Firestore
+- Otevřeme Firebase Console (https://console.firebase.google.com/)
+- Vybereme svůj projekt.
+- Povolíme Firestore
+  - Na levém panelu klikneme na **Build > Firestore Database**
+  - Klikneme na **Create Database** a vybereme **Start in test mode** (testovací režim, povolené čtení i zápis).
+
+Pokud vybereme **Start in production mode**, bude potřeba upravit **rules**
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}
+```
+## 2.2) Úprava Gradle
+
+**Projektový Gradle**
+
+```
+id("com.google.gms.google-services") version "4.4.4" apply false
+```
+
+**Modulový Gradle**
+- do části `plugins` přidáme
+```kotlin
+id("com.google.gms.google-services")
+```
+
+- do části `dependencies` přidáme
+```kotlin
+    // Import the BoM for the Firebase platform
+    implementation(platform("com.google.firebase:firebase-bom:34.6.0"))
+
+    // Declare the dependency for the Cloud Firestore library
+    // When using the BoM, you don't specify versions in Firebase library dependencies
+    implementation("com.google.firebase:firebase-firestore")
+```
+
+
+```kotlin
+buildFeatures {
+    viewBinding = true
+}
+```
+
+# 3) Vytvoření Layoutu (`activity_main.xml`)
+
+Vytvoříme jednoduché rozložení s následujícími prvky:
+- textové pole pro zadání úkolu,
+- tlačítko pro přidání úkolu,
+- seznam (RecyclerView) pro zobrazení úkolů.
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <EditText
+        android:id="@+id/inputTask"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Nový úkol..."
+        android:padding="12dp" />
+
+    <Button
+        android:id="@+id/buttonAdd"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Přidat"
+        android:layout_marginTop="12dp" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerViewTasks"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="16dp"
+        android:layout_weight="1" />
+
+</LinearLayout>
+```
+
+# 4) Datový model (`Task.kt`)
+
+Vytvoříme jednoduchou datovou třídu (Data class), která bude představovat jeden úkol.
+
+Třída bude obsahovat pouze dva atributy:
+- `title` – text úkolu,
+- `completed` – označení, zda je úkol splněný.
+
+```kotlin
+package com.example.myapp014asharedtasklist
+
+data class Task(
+    val title: String = "",
+    val completed: Boolean = false
+)
+
+```
+
+# 5) Vytvoření RecyclerView adapteru
+
+Adapter bude mít jednoduché zobrazení:
+- Text úkolu,
+- Checkbox pro označení splněno,
+- Ikonu pro smazání úkolu.
+
+## 5.1) Vytvoření layoutu pro jednu položku seznamu (`item_task.xml`)
+
+Vytvoříme soubor `app/src/main/res/layout/item_task.xml`
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:padding="12dp">
+
+    <CheckBox
+        android:id="@+id/checkCompleted"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        android:id="@+id/textTitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginStart="12dp"
+        android:textSize="16sp" />
+
+    <ImageView
+        android:id="@+id/imageDelete"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:padding="4dp"
+        android:src="@drawable/baseline_delete_24"/>
+</LinearLayout>
+```
+
+## 5.2) Vytvoření adapteru (`TaskAdapter.kt`)
+Adapter bude mít dvě callback funkce:
+- `onChecked(task)` – když student klikne na checkbox
+- `onDelete(task)` – když klikne na smazání úkolu
+
+Tyto akce později napojíme na Firestore.
+
+```kotlin
+package com.example.myapp014asharedtasklist
+
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import androidx.recyclerview.widget.RecyclerView
+import com.example.myapp014asharedtasklist.databinding.ItemTaskBinding
+
+// Adapter obsluhuje zobrazení seznamu úkolů v RecyclerView.
+// Přijímá list úkolů a callbacky pro změnu stavu a smazání.
+class TaskAdapter(
+    private var tasks: List<Task>,
+    private val onChecked: (Task) -> Unit,  // zavolá se při kliknutí na checkbox
+    private val onDelete: (Task) -> Unit     // zavolá se při kliknutí na ikonu smazání
+) : RecyclerView.Adapter<TaskAdapter.TaskViewHolder>() {
+
+    // ViewHolder drží jeden řádek seznamu (item_task.xml) a jeho view binding.
+    inner class TaskViewHolder(val binding: ItemTaskBinding) :
+        RecyclerView.ViewHolder(binding.root)
+
+    // Vytvoření nového ViewHolderu – vytvoří se layout jednoho řádku.
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TaskViewHolder {
+        val binding = ItemTaskBinding.inflate(
+            LayoutInflater.from(parent.context), parent, false
+        )
+        return TaskViewHolder(binding)
+    }
+
+    // Naplnění dat pro jeden řádek – nastavíme text, checkbox a tlačítko delete.
+    override fun onBindViewHolder(holder: TaskViewHolder, position: Int) {
+        val task = tasks[position]
+
+        // Nastaví text úkolu
+        holder.binding.textTitle.text = task.title
+
+        // Nastaví zaškrtnutí checkboxu podle hodnoty v objektu
+        holder.binding.checkCompleted.isChecked = task.completed
+
+        // Listener pro změnu stavu checkboxu
+        // Když uživatel změní stav, zavolá se funkce onChecked(task)
+        holder.binding.checkCompleted.setOnCheckedChangeListener { _, _ ->
+            onChecked(task)
+        }
+
+        // Listener pro smazání úkolu
+        holder.binding.imageDelete.setOnClickListener {
+            onDelete(task)
+        }
+    }
+
+    // Počet položek v seznamu
+    override fun getItemCount() = tasks.size
+
+    // Aktualizace seznamu – nahradí starý list novým a překreslí RecyclerView
+    fun submitList(newList: List<Task>) {
+        tasks = newList
+        notifyDataSetChanged()
+    }
+}
+
+```
+
+# 6) Propojení RecyclerView a Firestore v MainActivity
+Nyní připravíme `MainActivity.kt`, kde:
+- inicializujeme ViewBinding,
+- vytvoříme adapter a nastavíme ho do RecyclerView,
+- připojíme se na Firestore,
+- zapneme realtime posluchač změn (READ),
+- implementujeme přidání úkolu (CREATE),
+- implementujeme změnu stavu (UPDATE),
+- implementujeme mazání (DELETE).
+
+
+```kotlin
+package com.example.myapp014asharedtasklist
+
+import android.os.Bundle
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.myapp014asharedtasklist.databinding.ActivityMainBinding
+import com.google.firebase.Firebase
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.firestore
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityMainBinding
+    private lateinit var db: FirebaseFirestore
+
+    private lateinit var adapter: TaskAdapter
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        db = Firebase.firestore
+
+        // Nastavení adapteru
+        adapter = TaskAdapter(
+            tasks = emptyList(),
+            onChecked = { task -> toggleCompleted(task) },
+            onDelete = { task -> deleteTask(task) }
+        )
+
+        binding.recyclerViewTasks.adapter = adapter
+        binding.recyclerViewTasks.layoutManager = LinearLayoutManager(this)
+
+        // Přidání úkolu
+        binding.buttonAdd.setOnClickListener {
+            val title = binding.inputTask.text.toString()
+            if (title.isNotEmpty()) {
+                addTask(title)
+                binding.inputTask.text.clear()
+            }
+        }
+
+        // Realtime sledování Firestore
+        listenForTasks()
+    }
+
+    private fun addTask(title: String) {
+        println("DEBUG: addTask called with title = $title")
+        val task = Task(title = title, completed = false)
+        db.collection("tasks").add(task)
+    }
+
+    private fun toggleCompleted(task: Task) {
+
+        // Vyhledá v databázi všechny dokumenty, které mají stejné title jako kliknutý úkol
+        db.collection("tasks")
+            .whereEqualTo("title", task.title)
+            .get()
+            .addOnSuccessListener { docs ->
+
+                // Pro každý nalezený dokument změní hodnotu "completed" na opačnou
+                for (doc in docs) {
+                    db.collection("tasks")
+                        .document(doc.id)
+                        .update("completed", !task.completed)
+                }
+            }
+    }
+
+    private fun deleteTask(task: Task) {
+        db.collection("tasks")
+            .whereEqualTo("title", task.title)
+            .get()
+            .addOnSuccessListener { docs ->
+                for (doc in docs) {
+                    db.collection("tasks").document(doc.id).delete()
+                }
+            }
+    }
+
+
+    private fun listenForTasks() {
+        db.collection("tasks")
+            // Sleduje kolekci tasks v reálném čase
+            .addSnapshotListener { snapshots, _ ->
+                // Převede dokumenty z Firestore na seznam objektů Task
+                val taskList = snapshots?.toObjects(Task::class.java) ?: emptyList()
+                // Aktualizuje RecyclerView novým seznamem úkolů
+                adapter.submitList(taskList)
+            }
+    }
+}
+```
+
+
+
+```xml
+
+```
+
+
+
+```xml
+
+```

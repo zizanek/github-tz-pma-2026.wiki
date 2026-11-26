@@ -385,14 +385,48 @@ class MainActivity : AppCompatActivity() {
 }
 ```
 
+# Relační databáze (SQL) vs. Cloud Firestore (NoSQL)
 
+Tento přehled shrnuje hlavní rozdíly mezi klasickou relační databází a cloudovou dokumentovou databází **Firebase Firestore**, včetně vysvětlení automaticky generovaných identifikátorů dokumentů.
 
-```xml
+---
 
-```
+## Co jsou ty 20znakové řetězce ve Firestore?
 
+Řetězce jako `ElXS6593Kpw5H4Y70gV3` nebo `VZmjHvOptmLlhuM0Cl5h` jsou **automaticky vygenerovaná ID dokumentů (Document ID)**. V relační databázi by tomu odpovídal **primární klíč (`id`)** s `AUTO_INCREMENT`.
 
+### Proč jsou to náhodné znaky a ne `1, 2, 3`?
 
-```xml
+1. **Offline režim bez kolizí:**  
+   Když dva uživatelé bez internetu (offline) přidají nový úkol, u klasického číslování `1, 2, 3` by oba vytvořili záznam s `id = 5` a po připojení by nastal konflikt. Náhodný 20znakový řetězec si vygeneruje rovnou klientské zařízení a pravděpodobnost kolize je prakticky nulová.
+2. **Škálování a rozložení zátěže:**  
+   Firestore ukládá data distribuovaně na tisíce serverů seřazená podle ID. Kdyby ID rostla postupně (`1, 2, 3...`), všechny nové zápisy by neustále zatěžovaly jeden a ten samý server. Náhodná ID rozprostřou zátěž rovnoměrně.
+3. **Souvislost s kódem v Androidu:**  
+   Náhodná ID vznikají díky metodě `.add(task)`:
+   ```kotlin
+   db.collection("tasks_2026").add(task)
+   ```
+   Pokud bychom si chtěli určit vlastní ID dokumentu, použili bychom `.document("moje_id").set(task)`.
 
-```
+---
+
+## Srovnání: Relační DB (SQL) vs. Firestore (NoSQL)
+
+| Koncept | Relační databáze (MySQL, PostgreSQL, SQLite) | Firestore (NoSQL – dokumentová) |
+| :--- | :--- | :--- |
+| **Struktura** | Tabulka (`Table`) | Kolekce (`Collection`, např. `tasks_2026`) |
+| **Jeden záznam** | Řádek (`Row`) | Dokument (`Document`) – vypadá jako JSON objekt |
+| **Atribut** | Sloupec (`Column`) | Pole (`Field`, např. `title`, `completed`) |
+| **Identifikátor** | Primární klíč (`id = 1, 2, 3...`) | Document ID (`ElXS6593Kpw5H4Y70gV3`) |
+| **Schéma (struktura)** | **Pevné** – každý řádek musí mít stejné sloupce. | **Volné (schemaless)** – jeden dokument může mít 2 pole, jiný ve stejné kolekci klidně 5. |
+| **Vztahy mezi daty** | Cizí klíče a spojování tabulek (`JOIN`). | Data se často duplikují nebo vnořují (podkolekce uvnitř dokumentu). |
+| **Aktualizace v aplikaci** | Aplikace se musí sama zeptat (`SELECT`), jestli je něco nového. | **Real-time** – databáze sama odešle změnu do aplikace (`addSnapshotListener`). |
+
+---
+
+## Tip
+
+Volnost schématu (*schemaless*) lze názorně ukázat přímo ve **Firebase Console**:
+- Otevřete libovolný jeden dokument v kolekci `tasks_2026`.
+- Klikněte na **+ Add field** a přidejte nové pole (např. `priority: 1`).
+- Ostatní dokumenty v kolekci zůstanou beze změny a není potřeba provádět žádnou migraci ani `ALTER TABLE`, jako tomu bývá u SQL databází.

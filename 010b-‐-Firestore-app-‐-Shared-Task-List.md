@@ -53,14 +53,14 @@ service cloud.firestore {
 ```
 ## 2.2) Úprava Gradle
 
-**Projektový Gradle**
+### Projektový Gradle
 
 
 ```
 id("com.google.gms.google-services") version "4.6.0" apply false
 ```
 
-### Co dělá řádek `id("com.google.gms.google-services") version "4.6.0" apply false`?
+#### Co dělá řádek `id("com.google.gms.google-services") version "4.6.0" apply false`?
 
 Tento řádek v projektovém `build.gradle.kts` plní dvě důležité funkce:
 
@@ -70,7 +70,7 @@ Tento řádek v projektovém `build.gradle.kts` plní dvě důležité funkce:
 > **Přirovnání pro studenty:** V projektovém Gradle si jen „koupíte nářadí a položíte ho do dílny“ (`apply false`), a v modulovém Gradle ho teprve vezmete do ruky a použijete na konkrétní aplikaci.
 
 
-**Modulový Gradle**
+#### Modulový Gradle
 - do části `plugins` přidáme
 ```kotlin
 id("com.google.gms.google-services")

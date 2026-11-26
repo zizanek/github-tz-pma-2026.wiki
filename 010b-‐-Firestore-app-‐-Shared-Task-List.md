@@ -180,7 +180,8 @@ Vytvoříme soubor `app/src/main/res/layout/item_task.xml`
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
-    android:padding="12dp">
+    android:padding="12dp"
+    android:gravity="center_vertical">
 
     <CheckBox
         android:id="@+id/checkCompleted"

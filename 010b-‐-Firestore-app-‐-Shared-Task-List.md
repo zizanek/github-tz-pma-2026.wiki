@@ -67,7 +67,7 @@ Tento řádek v projektovém `build.gradle.kts` plní dvě důležité funkce:
 * **Načítá `google-services.json`:** Plugin `google-services` při každém sestavení aplikace přečte konfigurační soubor `google-services.json` (který jsme stáhli z Firebase) a automaticky z něj vygeneruje nastavení (ID projektu, API klíč apod.), aby aplikace věděla, ke kterému Firebase projektu se má připojit. Bez něj by Firestore vůbec nevěděl, kam data posílat.
 * **Část `apply false`:** Říká Gradle: *„Stáhni si tento plugin ve verzi 4.6.0 a měj ho připravený pro projekt, ale nespouštěj ho tady na kořenové úrovni.“* Skutečně ho pak zapneme až v souboru `build.gradle.kts (Module :app)` řádkem `id("com.google.gms.google-services")` (tam už bez verze a bez `apply false`).
 
-> **Přirovnání pro studenty:** V projektovém Gradle si jen „koupíte nářadí a položíte ho do dílny“ (`apply false`), a v modulovém Gradle ho teprve vezmete do ruky a použijete na konkrétní aplikaci.
+> **Přirovnání:** V projektovém Gradle si jen „koupíte nářadí a položíte ho do dílny“ (`apply false`), a v modulovém Gradle ho teprve vezmete do ruky a použijete na konkrétní aplikaci.
 
 
 #### Modulový Gradle

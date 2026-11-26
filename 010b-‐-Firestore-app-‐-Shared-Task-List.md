@@ -116,6 +116,7 @@ Vytvoříme jednoduché rozložení s následujícími prvky:
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -126,7 +127,8 @@ Vytvoříme jednoduché rozložení s následujícími prvky:
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:hint="Nový úkol..."
-        android:padding="12dp" />
+        android:padding="12dp"
+        android:layout_marginTop="32dp" />
 
     <Button
         android:id="@+id/buttonAdd"
@@ -154,7 +156,7 @@ Třída bude obsahovat pouze dva atributy:
 - `completed` – označení, zda je úkol splněný.
 
 ```kotlin
-package com.example.myapp014asharedtasklist
+package com.example.myapp010asharedtasklist
 
 data class Task(
     val title: String = "",
@@ -213,12 +215,12 @@ Adapter bude mít dvě callback funkce:
 Tyto akce později napojíme na Firestore.
 
 ```kotlin
-package com.example.myapp014asharedtasklist
+package com.example.myapp010asharedtasklist
 
+import androidx.recyclerview.widget.RecyclerView
 import android.view.LayoutInflater
 import android.view.ViewGroup
-import androidx.recyclerview.widget.RecyclerView
-import com.example.myapp014asharedtasklist.databinding.ItemTaskBinding
+import com.example.myapp010asharedtasklist.databinding.ItemTaskBinding
 
 // Adapter obsluhuje zobrazení seznamu úkolů v RecyclerView.
 // Přijímá list úkolů a callbacky pro změnu stavu a smazání.
@@ -247,11 +249,13 @@ class TaskAdapter(
         // Nastaví text úkolu
         holder.binding.textTitle.text = task.title
 
-        // Nastaví zaškrtnutí checkboxu podle hodnoty v objektu
+        // 1. Nejprve odpojíme starý listener, aby se nespustil při programové změně
+        holder.binding.checkCompleted.setOnCheckedChangeListener(null)
+
+        // 2. Nastaví zaškrtnutí checkboxu podle hodnoty v objektu
         holder.binding.checkCompleted.isChecked = task.completed
 
-        // Listener pro změnu stavu checkboxu
-        // Když uživatel změní stav, zavolá se funkce onChecked(task)
+        // 3. Teprve teď připojíme listener pro změnu stavu checkboxu uživatelem
         holder.binding.checkCompleted.setOnCheckedChangeListener { _, _ ->
             onChecked(task)
         }
@@ -272,6 +276,7 @@ class TaskAdapter(
     }
 }
 
+
 ```
 
 # 6) Propojení RecyclerView a Firestore v MainActivity
@@ -286,15 +291,12 @@ Nyní připravíme `MainActivity.kt`, kde:
 
 
 ```kotlin
-package com.example.myapp014asharedtasklist
+package com.example.myapp010asharedtasklist
 
 import android.os.Bundle
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.example.myapp014asharedtasklist.databinding.ActivityMainBinding
+import com.example.myapp010asharedtasklist.databinding.ActivityMainBinding
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.firestore
@@ -303,8 +305,9 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var db: FirebaseFirestore
-
     private lateinit var adapter: TaskAdapter
+
+    private val collectionName = "tasks_2026"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -325,7 +328,7 @@ class MainActivity : AppCompatActivity() {
 
         // Přidání úkolu
         binding.buttonAdd.setOnClickListener {
-            val title = binding.inputTask.text.toString()
+            val title = binding.inputTask.text.toString().trim()
             if (title.isNotEmpty()) {
                 addTask(title)
                 binding.inputTask.text.clear()
@@ -337,22 +340,19 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun addTask(title: String) {
-        println("DEBUG: addTask called with title = $title")
         val task = Task(title = title, completed = false)
-        db.collection("tasks").add(task)
+        db.collection(collectionName).add(task)
     }
 
     private fun toggleCompleted(task: Task) {
-
         // Vyhledá v databázi všechny dokumenty, které mají stejné title jako kliknutý úkol
-        db.collection("tasks")
+        db.collection(collectionName)
             .whereEqualTo("title", task.title)
             .get()
             .addOnSuccessListener { docs ->
-
                 // Pro každý nalezený dokument změní hodnotu "completed" na opačnou
                 for (doc in docs) {
-                    db.collection("tasks")
+                    db.collection(collectionName)
                         .document(doc.id)
                         .update("completed", !task.completed)
                 }
@@ -360,20 +360,21 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun deleteTask(task: Task) {
-        db.collection("tasks")
+        db.collection(collectionName)
             .whereEqualTo("title", task.title)
             .get()
             .addOnSuccessListener { docs ->
                 for (doc in docs) {
-                    db.collection("tasks").document(doc.id).delete()
+                    db.collection(collectionName)
+                        .document(doc.id)
+                        .delete()
                 }
             }
     }
 
-
     private fun listenForTasks() {
-        db.collection("tasks")
-            // Sleduje kolekci tasks v reálném čase
+        db.collection(collectionName)
+            // Sleduje kolekci v reálném čase
             .addSnapshotListener { snapshots, _ ->
                 // Převede dokumenty z Firestore na seznam objektů Task
                 val taskList = snapshots?.toObjects(Task::class.java) ?: emptyList()

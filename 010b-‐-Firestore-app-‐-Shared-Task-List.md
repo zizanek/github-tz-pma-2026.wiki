@@ -70,11 +70,24 @@ Tento řádek v projektovém `build.gradle.kts` plní dvě důležité funkce:
 > **Přirovnání:** V projektovém Gradle si jen „koupíte nářadí a položíte ho do dílny“ (`apply false`), a v modulovém Gradle ho teprve vezmete do ruky a použijete na konkrétní aplikaci.
 
 
-#### Modulový Gradle
+### Modulový Gradle
 - do části `plugins` přidáme
 ```kotlin
 id("com.google.gms.google-services")
 ```
+#### Co dělá řádek `id("com.google.gms.google-services")` v modulovém Gradle?
+
+Tento řádek v souboru `build.gradle.kts (Module :app)` plugin **skutečně zapne a použije** pro naši konkrétní aplikaci (zde už bez čísla verze, protože tu jsme určili v projektovém Gradle).
+
+Při každém sestavení (buildu) aplikace pak udělá následující:
+
+* **Přečte soubor `app/google-services.json`**, který jsme stáhli z Firebase.
+* **Vygeneruje z něj interní nastavení** (API klíče, ID projektu, ID aplikace) do pomocných XML zdrojů ve složce `build/`.
+* **Propojí kód s cloudem:** Díky těmto vygenerovaným údajům se knihovna Firestore (řádek `Firebase.firestore`) při spuštění aplikace sama automaticky přihlásí ke správnému Firebase projektu, aniž bychom museli v Kotlinu ručně zadávat jakákoliv hesla nebo adresy.
+
+> **Bez tohoto řádku** by soubor `google-services.json` v projektu jen ležel a aplikace by při startu spadla s chybou, že Firebase nebyl inicializován.
+
+
 
 - do části `dependencies` přidáme
 ```kotlin

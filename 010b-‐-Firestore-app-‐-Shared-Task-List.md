@@ -18,7 +18,7 @@ Pokračujeme až k tlačítku Create project - projekt se následně chvíli př
 
 Připojíme aplikaci k Firebase, aby se nám automaticky stáhl google-services.json a upravil Gradle.
 
-1. Otevřeme/vytvoříme projekt **myapp010asharedtasklist** v Android Studiu.
+1. Otevřeme/vytvoříme projekt **MyApp010aSharedTaskList** v Android Studiu.
 2. V horním menu klikneme na **Tools → Firebase**.
 3. V pravém panelu zvolíme **Cloud Firestore → Get started with Cloud Firestore**.
 4. V sekci **Connect your app to Firebase** klikneme na tlačítko **Connect to Firebase**.

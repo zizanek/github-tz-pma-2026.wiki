@@ -161,7 +161,7 @@ class MainActivity : AppCompatActivity() {
 
 ---
 
-## 4. Náměty na rozšíření pro rychlejší studenty
+## 4. Náměty na rozšíření
 - Zobrazovat historii tipů nebo aktuální počet pokusů přímo v `TextView` na obrazovce (místo pouze v `Toast`).
 - Přidat tlačítko **Nová hra**, které vygeneruje nové číslo kdykoliv uprostřed hry.
 - Přidat volbu obtížnosti (např. `RadioGroup` pro rozsahy 1–10, 1–50, 1–100).

@@ -102,10 +102,15 @@ Vytvoříme přes:
 
 Soubory ve složce `res/menu` definují **seznam klikatelných položek** (jejich název, ikonu a ID), které se zobrazí v jednotlivých navigačních prvcích:
 
-- **`bottom_menu.xml`** – určuje položky pro **spodní navigační lištu (`BottomNavigationView`)**, která je na obrazovce stále viditelná. Každá položka má proto vlastní ikonu (`android:icon`) a krátký popisek (`android:title`).
-- **`drawer_menu.xml`** – určuje položky pro **vysouvací boční menu (`NavigationView`)**, které se otevírá kliknutím na hamburger ikonu nebo potažením z levého okraje.
+- **`bottom_menu.xml`** – položky pro **spodní navigační lištu (`BottomNavigationView`)**, která je na obrazovce stále viditelná. Každá položka má proto vlastní ikonu (`android:icon`) a krátký popisek (`android:title`).
+- **`drawer_menu.xml`** – položky pro **vysouvací boční menu (`NavigationView`)**, které se otevírá kliknutím na hamburger ikonu nebo potažením z levého okraje.
 
-*(V této ukázce mají obě menu stejné 4 položky, ale oddělené soubory jsou důležité proto, že v reálných aplikacích bývá jejich obsah odlišný – spodní lišta drží jen 3–5 hlavních sekcí, zatímco boční menu může obsahovat i desítky doplňkových položek jako Nápověda, O aplikaci nebo Odhlášení.)*
+> **Co rozhoduje o tom, jaké to bude menu?**  
+> Samotné názvy souborů (`bottom_menu.xml`, `drawer_menu.xml`) jsou **libovolné** (musí obsahovat jen malá písmena, čísla a podtržítka). O tom, kde se které menu zobrazí, rozhoduje až propojení přes atribut `app:menu` v souboru `activity_main.xml`:
+> - `BottomNavigationView` načte menu zadané ve svém `app:menu="@menu/bottom_menu"`
+> - `NavigationView` (boční panel) načte menu zadané ve svém `app:menu="@menu/drawer_menu"`
+>
+> *(V této ukázce mají obě menu stejné 4 položky, takže by teoreticky šel použít i jeden společný soubor. Oddělené soubory se ale používají proto, že v reálných aplikacích bývá jejich obsah odlišný – spodní lišta drží jen 3–5 hlavních sekcí, zatímco boční menu obsahuje i doplňkové položky jako Nápověda, O aplikaci nebo Odhlášení.)*
 
 > **Důležité:** Hodnoty `android:id` u jednotlivých položek menu se musí **přesně shodovat** s `android:id` fragmentů v `nav_graph.xml`. Díky tomu Navigation Component automaticky pozná, jaký fragment má po kliknutí otevřít.
 
@@ -165,7 +170,7 @@ Vytvoříme přes:
 
 ## 5. Layout `activity_main.xml`
 
-Kořenový `DrawerLayout` obaluje jak hlavní obsah obrazovky (`LinearLayout`), tak vysouvací boční menu (`NavigationView`). Atribut `fitsSystemWindows="true"` zajistí, že horní lišta ani spodní navigace nezajedou pod systémové lišty telefonu.
+Kořenový `DrawerLayout` obaluje jak hlavní obsah obrazovky (`LinearLayout`), tak vysouvací boční menu (`NavigationView`). Právě zde se pomocí atributů `app:menu` přiřazují vytvořené soubory k jednotlivým navigačním prvkům. Atribut `fitsSystemWindows="true"` zajistí, že horní lišta ani spodní navigace nezajedou pod systémové lišty telefonu.
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>

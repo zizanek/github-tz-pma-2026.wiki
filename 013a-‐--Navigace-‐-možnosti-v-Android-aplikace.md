@@ -1,6 +1,6 @@
 # Navigační prvky v Android aplikacích (stručný přehled)
 
-Tato stránka shrnuje nejčastěji používané navigační prvky v moderních Android aplikacích, jejich typické použití. Praktická ukázka následuje na stránce:  - [013b ‐ Navigace ‐ ukázka](https://github.com/zizanek/github-tz-pma-2026/wiki/013b-%E2%80%90--Navigace-%E2%80%90-uk%C3%A1zka).
+Tato stránka shrnuje nejčastěji používané navigační prvky v moderních Android aplikacích, jejich typické použití. Praktická ukázka následuje na stránce:  [013b ‐ Navigace ‐ ukázka](https://github.com/zizanek/github-tz-pma-2026/wiki/013b-%E2%80%90--Navigace-%E2%80%90-uk%C3%A1zka).
 
 ---
 

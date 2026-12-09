@@ -1,4 +1,4 @@
-# MyApp015aIntentsDialog – Implicitní Intenty a AlertDialog
+# Implicitní Intenty a AlertDialog
 
 Vytvořte nový projekt (**Empty Views Activity**) s názvem `MyApp015aIntentsDialog` (package name `com.example.myapp015aintentsdialog`).
 

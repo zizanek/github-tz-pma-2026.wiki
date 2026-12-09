@@ -186,7 +186,18 @@ class MainActivity : AppCompatActivity() {
 
 ---
 
-## 4. Nápověda k volitelným rozšířením
+## 4. Volitelná rozšíření (nápověda)
 
-* **Otevření mapy:** Použijte `Intent.ACTION_VIEW` a URI ve tvaru `Uri.parse("geo:0,0?q=Praha+Orloj")` (nebo konkrétní souřadnice `geo:50.087,14.421`).
-* **Odeslání e-mailu:** Použijte `Intent.ACTION_SENDTO` s `Uri.parse("mailto:nekdo@example.com")`, předmět pak doplníte přes `putExtra(Intent.EXTRA_SUBJECT, "Předmět zprávy")`.
+* **Otevření mapy na konkrétním místě:**
+  ```kotlin
+  val mapIntent = Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=Praha"))
+  startActivity(mapIntent)
+  ```
+* **Odeslání e-mailu s předvyplněným předmětem:**
+  ```kotlin
+  val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
+      data = Uri.parse("mailto:nekdo@example.com")
+      putExtra(Intent.EXTRA_SUBJECT, "Zpráva z mé Android aplikace")
+  }
+  startActivity(emailIntent)
+  ```

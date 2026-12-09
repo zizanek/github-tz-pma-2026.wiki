@@ -26,7 +26,7 @@ Po úpravě klikněte na **Sync Now**.
 
 ## 2. Rozvržení obrazovky (`activity_main.xml`)
 
-Použijeme jednoduchý vertikální `LinearLayout` se třemi tlačítky a jedním textovým polem pro zprávu ke sdílení.
+Použijeme vnější `FrameLayout` s atributem `fitsSystemWindows="true"` (který zajistí bezpečné odsazení od horní a spodní systémové lišty) a dovnitř vložíme vertikální `LinearLayout` s vlastním `padding="20dp"`, ve kterém budou tři tlačítka a jedno textové pole pro zprávu ke sdílení.
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>

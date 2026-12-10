@@ -41,19 +41,58 @@ Použijeme vnější `FrameLayout` s atributem `fitsSystemWindows="true"` (pro b
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:fitsSystemWindows="true" android:id="@+id/main" android:layout_height="match_parent" android:layout_width="match_parent" tools:context=".MainActivity" xmlns:android="[http://schemas.android.com/apk/res/android](http://schemas.android.com/apk/res/android)" xmlns:tools="[http://schemas.android.com/tools](http://schemas.android.com/tools)">
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    tools:context=".MainActivity">
 
-    <LinearLayout android:layout_height="match_parent" android:layout_width="match_parent" android:orientation="vertical" android:padding="20dp">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="20dp">
 
-        <TextView android:layout_height="wrap_content" android:layout_marginBottom="24dp" android:layout_width="wrap_content" android:text="Programátorské vtipy" android:textSize="22sp" android:textStyle="bold"/>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="24dp"
+            android:text="Programátorské vtipy"
+            android:textSize="22sp"
+            android:textStyle="bold" />
 
-        <TextView android:id="@+id/tvSetup" android:layout_height="wrap_content" android:layout_marginBottom="12dp" android:layout_width="match_parent" android:text="Klikni na tlačítko pro načtení vtipu..." android:textSize="18sp" android:textStyle="bold"/>
+        <TextView
+            android:id="@+id/tvSetup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:text="Klikni na tlačítko pro načtení vtipu..."
+            android:textSize="18sp"
+            android:textStyle="bold" />
 
-        <TextView android:id="@+id/tvDelivery" android:layout_height="wrap_content" android:layout_marginBottom="24dp" android:layout_width="match_parent" android:text android:textSize="18sp"/>
+        <TextView
+            android:id="@+id/tvDelivery"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="24dp"
+            android:text=""
+            android:textSize="18sp" />
 
-        <ProgressBar android:id="@+id/progressBar" android:layout_gravity="center_horizontal" android:layout_height="wrap_content" android:layout_marginBottom="16dp" android:layout_width="wrap_content" android:visibility="gone"/>
+        <ProgressBar
+            android:id="@+id/progressBar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="16dp"
+            android:visibility="gone" />
 
-        <Button android:id="@+id/btnLoadJoke" android:layout_height="wrap_content" android:layout_width="match_parent" android:text="Načíst nový vtip"/>
+        <Button
+            android:id="@+id/btnLoadJoke"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Načíst nový vtip" />
 
     </LinearLayout>
 

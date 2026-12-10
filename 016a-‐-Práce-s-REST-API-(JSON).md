@@ -4,8 +4,8 @@ Vytvořte nový projekt (**Empty Views Activity**) s názvem `MyApp016aRestApi` 
 
 ### Stručný úvod
 
-* **REST API a JSON:** Většina moderních aplikací nezískává data jen z lokální databáze, ale stahuje je ze serveru přes internet. Server nejčastěji vrací text ve formátu **JSON** (klíč–hodnota, např. `{"setup": "...", "delivery": "..."}`).
-* **Proč Coroutines (`Dispatchers.IO`)?** Android **zakazuje** provádět síťovou komunikaci na hlavním (UI) vlákně – aplikace by během čekání na server zamrzla a systém by ji ukončil s chybou `NetworkOnMainThreadException`. Proto stahování dat přesouváme na vlákno na pozadí (`Dispatchers.IO`) a výsledek pak bezpečně vykreslíme zpět v UI.
+- **REST API a JSON:** Většina moderních aplikací nezískává data jen z lokální databáze, ale stahuje je ze serveru přes internet. Server nejčastěji vrací text ve formátu **JSON** (klíč–hodnota, např. `{"setup": "...", "delivery": "..."}`).
+- **Proč Coroutines (`Dispatchers.IO`)?** Android **zakazuje** provádět síťovou komunikaci na hlavním (UI) vlákně – aplikace by během čekání na server zamrzla a systém by ji ukončil s chybou `NetworkOnMainThreadException`. Proto stahování dat přesouváme na vlákno na pozadí (`Dispatchers.IO`) a výsledek pak bezpečně vykreslíme zpět v UI.
 
 ---
 
@@ -41,58 +41,19 @@ Použijeme vnější `FrameLayout` s atributem `fitsSystemWindows="true"` (pro b
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:fitsSystemWindows="true"
-    tools:context=".MainActivity">
+<FrameLayout android:fitsSystemWindows="true" android:id="@+id/main" android:layout_height="match_parent" android:layout_width="match_parent" tools:context=".MainActivity" xmlns:android="[http://schemas.android.com/apk/res/android](http://schemas.android.com/apk/res/android)" xmlns:tools="[http://schemas.android.com/tools](http://schemas.android.com/tools)">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:padding="20dp">
+    <LinearLayout android:layout_height="match_parent" android:layout_width="match_parent" android:orientation="vertical" android:padding="20dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="24dp"
-            android:text="Programátorské vtipy"
-            android:textSize="22sp"
-            android:textStyle="bold" />
+        <TextView android:layout_height="wrap_content" android:layout_marginBottom="24dp" android:layout_width="wrap_content" android:text="Programátorské vtipy" android:textSize="22sp" android:textStyle="bold"/>
 
-        <TextView
-            android:id="@+id/tvSetup"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:text="Klikni na tlačítko pro načtení vtipu..."
-            android:textSize="18sp"
-            android:textStyle="bold" />
+        <TextView android:id="@+id/tvSetup" android:layout_height="wrap_content" android:layout_marginBottom="12dp" android:layout_width="match_parent" android:text="Klikni na tlačítko pro načtení vtipu..." android:textSize="18sp" android:textStyle="bold"/>
 
-        <TextView
-            android:id="@+id/tvDelivery"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="24dp"
-            android:text=""
-            android:textSize="18sp" />
+        <TextView android:id="@+id/tvDelivery" android:layout_height="wrap_content" android:layout_marginBottom="24dp" android:layout_width="match_parent" android:text android:textSize="18sp"/>
 
-        <ProgressBar
-            android:id="@+id/progressBar"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginBottom="16dp"
-            android:visibility="gone" />
+        <ProgressBar android:id="@+id/progressBar" android:layout_gravity="center_horizontal" android:layout_height="wrap_content" android:layout_marginBottom="16dp" android:layout_width="wrap_content" android:visibility="gone"/>
 
-        <Button
-            android:id="@+id/btnLoadJoke"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Načíst nový vtip" />
+        <Button android:id="@+id/btnLoadJoke" android:layout_height="wrap_content" android:layout_width="match_parent" android:text="Načíst nový vtip"/>
 
     </LinearLayout>
 
@@ -104,6 +65,29 @@ Použijeme vnější `FrameLayout` s atributem `fitsSystemWindows="true"` (pro b
 ## 4. Logika aplikace (`MainActivity.kt`)
 
 V kódu využijeme veřejné API `https://v2.jokeapi.dev/joke/Programming?safe-mode&type=twopart`, které vrací JSON s poli `setup` a `delivery`.
+
+### Kde a jak přesně probíhá komunikace s REST API?
+Samotné stažení a zpracování dat ze serveru se skládá ze dvou hlavních kroků:
+
+1. **Odeslání HTTP GET požadavku (na vlákně na pozadí):**
+   ```kotlin
+   val responseText = withContext(Dispatchers.IO) {
+       URL(apiUrl).readText()
+   }
+   ```
+   Funkce `URL(apiUrl).readText()` kontaktuje vzdálený server a stáhne jeho odpověď jako obyčejný text (JSON). Díky `withContext(Dispatchers.IO)` běží tento krok mimo hlavní vlákno, takže aplikace nezamrzne.
+
+2. **Zpracování (parsování) JSON odpovědi:**
+   ```kotlin
+   val json = JSONObject(responseText)
+   val setup = json.getString("setup")
+   val delivery = json.getString("delivery")
+   ```
+   Třída `JSONObject` převede stažený text na strukturovaný objekt, ze kterého si jednoduše vytáhneme hodnoty podle názvů klíčů (`setup` a `delivery`) a zapíšeme je do `TextView`.
+
+*(Všechno ostatní kolem – `lifecycleScope.launch`, `ProgressBar` a blok `try / catch / finally` – slouží k bezpečnému řízení uživatelského rozhraní a ošetření případného výpadku internetu.)*
+
+### Kompletní kód (`MainActivity.kt`)
 
 ```kotlin
 package com.example.myapp016arestapi
@@ -125,7 +109,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
 
     // Veřejné API pro programátorské vtipy (safe-mode filtruje nevhodný obsah)
-    private val apiUrl = "https://v2.jokeapi.dev/joke/Programming?safe-mode&type=twopart"
+    private val apiUrl = "[https://v2.jokeapi.dev/joke/Programming?safe-mode&type=twopart](https://v2.jokeapi.dev/joke/Programming?safe-mode&type=twopart)"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -187,13 +171,13 @@ class MainActivity : AppCompatActivity() {
 
 ## 5. Alternativní API a tipy k rozšíření
 
-* **Fakta o kočkách (`https://catfact.ninja/fact`):**
+- **Fakta o kočkách (`https://catfact.ninja/fact`):**
   Pokud chcete místo vtipů stahovat fakta o kočkách, stačí změnit `apiUrl` a v JSONu načíst jediné pole:
   ```kotlin
   val fact = json.getString("fact")
   binding.tvSetup.text = fact
   ```
-* **Tlačítko Sdílet (volitelné rozšíření):**
+- **Tlačítko Sdílet (volitelné rozšíření):**
   Spojte si `binding.tvSetup.text` a `binding.tvDelivery.text` do jednoho řetězce a odešlete ho pomocí `Intent.ACTION_SEND` (stejně jako v úkolu `MyApp015aIntentsDialog`).
 
 ---

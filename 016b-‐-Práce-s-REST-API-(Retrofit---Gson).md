@@ -262,16 +262,131 @@ class MainActivity : AppCompatActivity() {
 
 ---
 
-## 8. Tipy k rozšíření (síla Retrofitu v praxi)
+## 8. Rozšíření: Dynamický výběr kategorie (`@Path` + `Spinner`)
 
-Pokud chcete studentům ukázat, proč je Retrofit tak silný, stačí upravit `JokeApiService.kt` tak, aby uměl dynamicky měnit kategorii vtipu pomocí anotace `@Path`:
+Pokud chcete studentům ukázat, proč je Retrofit v praxi tak silný, rozšiřte aplikaci o výběr kategorie vtipu. Místo ručního skládání URL řetězců použijeme anotaci **`@Path`**, která vybranou hodnotu automaticky dosadí přímo do adresy požadavku.
+
+### Krok 1: Úprava rozhraní (`JokeApiService.kt`)
+
+Přidejte import `retrofit2.http.Path`, nahraďte v anotaci `@GET` pevnou kategorii `Programming` zástupným symbolem `{category}` a upravte metodu tak, aby kategorii přijímala jako parametr:
 
 ```kotlin
+package com.example.myapp016brestapi
+
+import retrofit2.http.GET
+import retrofit2.http.Path
+
 interface JokeApiService {
+
     // Místo {category} doplní Retrofit hodnotu parametru (např. "Programming", "Pun", "Misc")
     @GET("joke/{category}?safe-mode&type=twopart")
-    suspend fun getJokeByCategory(@Path("category") category: String): JokeResponse
+    suspend fun getJokeByCategory(
+        @Path("category") category: String
+    ): JokeResponse
 }
 ```
 
-V `MainActivity.kt` pak můžete přidat `Spinner` nebo `RadioGroup` pro výběr kategorie a zavolat jen `RetrofitInstance.api.getJokeByCategory("Pun")`.
+### Krok 2: Přidání `Spinner` do rozvržení (`activity_main.xml`)
+
+Do `LinearLayout` (například hned pod hlavní nadpis `TextView`) přidejte popisek a rozbalovací seznam `Spinner`:
+
+```xml
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="Vyber kategorii:"
+    android:textSize="14sp" />
+
+<Spinner
+    android:id="@+id/spinnerCategory"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="20dp" />
+```
+
+### Krok 3: Napojení v `MainActivity.kt`
+
+#### Co se v `MainActivity.kt` změnilo oproti základní verzi?
+* **Seznam kategorií:** Přibyla proměnná `categories` s dostupnými kategoriemi z JokeAPI (`Programming`, `Pun`, `Misc`, `Any`).
+* **Naplnění `Spinner`u v `onCreate()`:** Pomocí `ArrayAdapter` jsme propojili seznam textových řetězců s prvkem `binding.spinnerCategory`.
+* **Čtení vybrané položky v `loadJoke()`:** Před spuštěním korutiny si uložíme aktuálně zvolenou kategorii přes `binding.spinnerCategory.selectedItem.toString()`.
+* **Dynamické volání API:** Původní `getProgrammingJoke()` jsme nahradili voláním `getJokeByCategory(selectedCategory)`.
+
+#### Kompletní kód (`MainActivity.kt`)
+
+```kotlin
+package com.example.myapp016brestapi
+
+import android.os.Bundle
+import android.view.View
+import android.widget.ArrayAdapter
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import com.example.myapp016brestapi.databinding.ActivityMainBinding
+import kotlinx.coroutines.launch
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityMainBinding
+
+    // Kategorie podporované JokeAPI (v safe-mode)
+    private val categories = listOf("Programming", "Pun", "Misc", "Any")
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        // Naplnění Spinneru kategoriemi
+        val adapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_spinner_dropdown_item,
+            categories
+        )
+        binding.spinnerCategory.adapter = adapter
+
+        binding.btnLoadJoke.setOnClickListener {
+            loadJoke()
+        }
+
+        loadJoke()
+    }
+
+    private fun loadJoke() {
+        // Získání aktuálně vybrané kategorie ze Spinneru
+        val selectedCategory = binding.spinnerCategory.selectedItem.toString()
+
+        lifecycleScope.launch {
+            binding.progressBar.visibility = View.VISIBLE
+            binding.btnLoadJoke.isEnabled = false
+
+            try {
+                // Volání Retrofitu s vybranou kategorií
+                val joke = RetrofitInstance.api.getJokeByCategory(selectedCategory)
+
+                if (!joke.error) {
+                    binding.tvSetup.text = joke.setup
+                    binding.tvDelivery.text = joke.delivery
+                } else {
+                    binding.tvSetup.text = "Server vrátil chybu."
+                    binding.tvDelivery.text = ""
+                }
+
+            } catch (e: Exception) {
+                binding.tvSetup.text = "Nepodařilo se načíst data."
+                binding.tvDelivery.text = "Zkontroluj připojení k internetu."
+                Toast.makeText(
+                    this@MainActivity,
+                    "Chyba: ${e.localizedMessage}",
+                    Toast.LENGTH_SHORT
+                ).show()
+            } finally {
+                binding.progressBar.visibility = View.GONE
+                binding.btnLoadJoke.isEnabled = true
+            }
+        }
+    }
+}
+```

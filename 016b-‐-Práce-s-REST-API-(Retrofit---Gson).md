@@ -27,10 +27,10 @@ buildFeatures {
 Do sekce `dependencies` přidejte knihovny **Retrofit** a **Gson Converter**:
 
 ```kotlin
-// Retrofit – knihovna pro volání REST API
-implementation("com.squareup.retrofit2:retrofit:2.11.0")
-// Gson Converter – automatický převod JSON na Kotlin data class
-implementation("com.squareup.retrofit2:converter-gson:2.11.0")
+    // Retrofit – knihovna pro volání REST API
+    implementation("com.squareup.retrofit2:retrofit:3.0.0")
+    // Gson Converter – automatický převod JSON na Kotlin data class
+    implementation("com.squareup.retrofit2:converter-gson:3.0.0")
 ```
 
 Po úpravě klikněte v horní liště na **Sync Now**.

@@ -148,7 +148,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
 
     // Veřejné API pro programátorské vtipy (safe-mode filtruje nevhodný obsah)
-    private val apiUrl = "[https://v2.jokeapi.dev/joke/Programming?safe-mode&type=twopart](https://v2.jokeapi.dev/joke/Programming?safe-mode&type=twopart)"
+    private val apiUrl = "https://v2.jokeapi.dev/joke/Programming?safe-mode&type=twopart"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
